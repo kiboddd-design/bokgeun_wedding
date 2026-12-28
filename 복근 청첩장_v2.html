@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BOKGEUN &amp; DODAM — 2027. 06. 13</title>
+
+  <!-- Google Fonts: Cormorant Garamond, JetBrains Mono, Noto Serif KR, Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@300;400&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: '#2B2B2D',      // 메인 다크 차콜 그레이 배경
+            surface: '#343437',       // 카드/버튼 보조 배경
+            divider: '#3E3E42',       // 은은한 구분선
+            ivory: '#F5F5F5',         // 메인 밝은 텍스트
+            silver: '#C8C8CC',        // 서브 텍스트
+            ash: '#9A9A9E',           // 캡션/레이블 텍스트
+            polaroid: '#FAFAFA',      // 즉석사진 프레임 화이트
+          },
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            serifKr: ['"Noto Serif KR"', 'serif'],
+            sansKr: ['"Noto Sans KR"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 바깥쪽 큰 배경: 순수한 화이트 */
+    body {
+      background-color: #FFFFFF;
+      color: #F5F5F5;
+      font-family: 'Noto Sans KR', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* 즉석사진(폴라로이드) 프레임 */
+    .polaroid-frame {
+      background-color: #FAFAFA;
+      padding: 9px 9px 30px 9px;
+      border-radius: 2px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.16);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .polaroid-tilt-left {
+      transform: rotate(-0.9deg);
+    }
+
+    .polaroid-tilt-right {
+      transform: rotate(0.9deg);
+    }
+
+    .polaroid-frame:hover {
+      transform: rotate(0deg) translateY(-4px);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.36);
+    }
+
+    /* 세련된 흑백/소프트 콘트라스트 필터 */
+    .polaroid-photo {
+      filter: grayscale(100%) contrast(1.05);
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background-color: #343437;
+    }
+
+    /* 라이트박스 확대 폴라로이드 */
+    .polaroid-lightbox {
+      background-color: #FAFAFA;
+      padding: 12px 12px 42px 12px;
+      border-radius: 2px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    /* 스크롤 페이드인 */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 더보기 사진 등장 애니메이션 */
+    @keyframes photoFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+      }
+    }
+    .photo-enter {
+      animation: photoFadeIn 0.5s ease forwards;
+    }
+
+    /* 계좌번호 아코디언 */
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.32s ease, opacity 0.32s ease;
+      opacity: 0;
+    }
+    .accordion-content.open {
+      max-height: 420px;
+      opacity: 1;
+    }
+
+    /* 토스트 알림 */
+    .toast-hidden {
+      transform: translate(-50%, 16px);
+      opacity: 0;
+    }
+    .toast-visible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    /* 스크롤바 */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #FFFFFF; }
+    ::-webkit-scrollbar-thumb { background: #CCCCCC; border-radius: 2px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-ivory selection:text-charcoal">
+
+  <!-- =========================================================
+       MOBILE INVITATION CONTAINER (max-width: 430px, DARK CHARCOAL)
+  ========================================================== -->
+  <main class="w-full max-w-[430px] mx-auto min-h-screen bg-charcoal text-ivory shadow-[0_20px_60px_rgba(0,0,0,0.16)] relative">
+
+    <!-- =======================================================
+         1. HERO TITLE CARD
+    ======================================================== -->
+    <section class="min-h-screen flex flex-col justify-between items-center px-7 py-12 text-center">
+      <!-- 상단 레이블 -->
+      <div class="space-y-1.5">
+        <p class="font-mono text-[10px] tracking-[0.32em] text-ash uppercase">
+          A WEDDING INVITATION
+        </p>
+        <p class="font-mono text-[10px] tracking-[0.22em] text-silver/70">
+          2027. 06. 13 SUN PM 1:00
+        </p>
+      </div>
+
+      <!-- 중앙 즉석사진 & 타이틀 -->
+      <div class="w-full flex flex-col items-center my-8">
+        <div class="polaroid-frame w-[246px] mb-10">
+          <div class="aspect-[4/5] w-full overflow-hidden bg-surface">
+            <img
+              id="hero-photo-img"
+              src=""
+              alt="복근 그리고 도담"
+              class="polaroid-photo"
+              onerror="this.onerror=null;this.src='https://placehold.co/600x750/343437/C8C8CC?text=B+%26+D';"
+            />
+          </div>
+          <div class="flex items-center justify-between pt-3 px-0.5 text-[#2B2B2D]">
+            <span id="hero-photo-caption" class="font-mono text-[9px] tracking-[0.14em] uppercase">00 / BOKGEUN &amp; DODAM</span>
+            <span class="font-mono text-[9px] tracking-[0.12em] text-[#7A7A7E]">05.15</span>
+          </div>
+        </div>
+
+        <h1 class="font-display text-[32px] font-medium tracking-[0.14em] text-ivory leading-tight">
+          BOKGEUN <span class="italic font-normal text-ash mx-0.5">&amp;</span> DODAM
+        </h1>
+        <p class="font-serifKr text-[14px] tracking-[0.32em] text-silver mt-2.5">
+          복근 · 도담
+        </p>
+        <p class="font-sansKr text-[12px] text-ash font-light tracking-wide mt-4">
+          2027년 6월 13일 토요일 오후 1시 · 대전 씨엘드포레
+        </p>
+      </div>
+
+      <!-- 하단 스크롤 인디케이터 -->
+      <div class="flex flex-col items-center">
+        <p class="font-mono text-[9.5px] tracking-[0.26em] text-ash mb-3.5 uppercase">SCROLL</p>
+        <div class="w-px h-8 bg-gradient-to-b from-silver/50 to-transparent"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         2. MODERN FILM CREDITS & INVITATION MESSAGE
+    ======================================================== -->
+    <section class="py-24 px-7 border-t border-divider reveal">
+      <div class="text-center mb-14">
+        <p class="font-mono text-[10px] tracking-[0.34em] text-ash uppercase">CREDITS</p>
+      </div>
+
+      <!-- 2컬럼 현대 영화 크레딧 정렬 -->
+      <div class="max-w-[340px] mx-auto space-y-5">
+        <div class="grid grid-cols-12 items-baseline gap-4">
+          <span class="col-span-5 text-right font-mono text-[10px] tracking-[0.2em] text-ash uppercase">GROOM</span>
+          <span class="col-span-7 text-left font-serifKr text-[15px] text-ivory tracking-wide">오복근</span>
+        </div>
+
+        <div class="grid grid-cols-12 items-baseline gap-4">
+          <span class="col-span-5 text-right font-mono text-[10px] tracking-[0.2em] text-ash uppercase">BRIDE</span>
+          <span class="col-span-7 text-left font-serifKr text-[15px] text-ivory tracking-wide">이도담</span>
+        </div>
+
+        <div class="grid grid-cols-12 items-baseline gap-4 pt-2">
+          <span class="col-span-5 text-right font-mono text-[9.5px] tracking-[0.16em] text-ash uppercase">PARENTS OF GROOM</span>
+          <span class="col-span-7 text-left font-sansKr text-[13px] text-silver font-light">아버지 · 어머니</span>
+        </div>
+
+        <div class="grid grid-cols-12 items-baseline gap-4">
+          <span class="col-span-5 text-right font-mono text-[9.5px] tracking-[0.16em] text-ash uppercase">PARENTS OF BRIDE</span>
+          <span class="col-span-7 text-left font-sansKr text-[13px] text-silver font-light">아버지 · 어머니</span>
+        </div>
+      </div>
+
+      <!-- 얇은 구분선 -->
+      <div class="w-10 h-px bg-divider mx-auto my-14"></div>
+
+      <!-- 따뜻한 4줄 초대 문구 -->
+      <div class="text-center font-serifKr text-[13.5px] leading-[2.35] text-silver tracking-wide font-light">
+        <p>
+          복근이가<br />
+          도담 이행시 해볼게요~<br />
+          도디어~<br />
+          담<br />          
+        </p>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         3. POLAROID GALLERY (4 -> 12 -> 20)
+    ======================================================== -->
+    <section class="py-24 px-6 border-t border-divider reveal">
+      <div class="text-center mb-12">
+        <p class="font-mono text-[10px] tracking-[0.34em] text-ash uppercase mb-2">STILL CUTS</p>
+        <h2 class="font-serifKr text-[17px] text-ivory tracking-[0.16em] font-normal">우리의 순간들</h2>
+      </div>
+
+      <!-- 2x2 폴라로이드 그리드 -->
+      <div id="polaroid-grid" class="grid grid-cols-2 gap-x-4 gap-y-6">
+        <!-- JS에서 4 / 12 / 20장 렌더링 -->
+      </div>
+
+      <!-- 더보기 / 접기 버튼 -->
+      <div class="mt-12 text-center">
+        <button
+          id="gallery-toggle-btn"
+          type="button"
+          onclick="handleGalleryToggle()"
+          class="px-8 py-3 rounded-sm border border-divider bg-surface hover:border-silver hover:bg-[#3E3E42] active:scale-[0.98] transition-all duration-200 text-[12px] tracking-[0.16em] text-ivory"
+        >
+          더보기 (4 / 20)
+        </button>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         4. CALENDAR (MAY 2027)
+    ======================================================== -->
+    <section class="py-24 px-7 border-t border-divider text-center reveal">
+      <p class="font-mono text-[10px] tracking-[0.34em] text-ash uppercase mb-3">CALENDAR</p>
+      <h2 class="font-serifKr text-[16.5px] text-ivory tracking-[0.08em] font-normal">
+        2027년 6월 13일 토요일 오후 1시
+      </h2>
+
+      <div class="max-w-[316px] mx-auto mt-10 mb-7 py-6 border-y border-divider">
+        <div class="flex items-center justify-between px-2 mb-5 font-mono text-[11px] tracking-[0.24em] text-ash">
+          <span>JUNE</span>
+          <span>2027</span>
+        </div>
+
+        <div class="grid grid-cols-7 gap-y-3 text-[10px] font-mono tracking-wider text-ash/80 mb-3">
+          <span>SUN</span>
+          <span>MON</span>
+          <span>TUE</span>
+          <span>WED</span>
+          <span>THU</span>
+          <span>FRI</span>
+          <span>SAT</span>
+        </div>
+
+        <div class="grid grid-cols-7 gap-y-3 text-[12.5px] font-mono text-silver items-center">
+          <span></span><span></span>
+          <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+          <span class="text-ash">6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+          <div class="flex items-center justify-center">
+            <span class="w-8 h-8 rounded-full bg-ivory text-charcoal font-medium flex items-center justify-center shadow-sm">13</span>
+          </div>
+          <span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span>
+          <span class="text-ash">20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span>
+          <span class="text-ash">27</span><span>28</span><span>29</span><span>30</span>
+        </div>
+      </div>
+
+      <p id="dday-text" class="font-serifKr text-[13px] text-ash tracking-wide">
+        복근 · 도담의 결혼식이 <span class="text-ivory font-medium">D-Day</span> 남았습니다.
+      </p>
+    </section>
+
+    <!-- =======================================================
+         5. LOCATION
+    ======================================================== -->
+    <section class="py-24 px-7 border-t border-divider text-center reveal">
+      <p class="font-mono text-[10px] tracking-[0.34em] text-ash uppercase mb-3">LOCATION</p>
+      <h2 class="font-serifKr text-[17px] text-ivory tracking-[0.1em] font-normal">대전 씨엘드포레 7층</h2>
+      <p class="text-[13px] text-silver font-light mt-2">대전광역시 동구 동서대로 1700 7층</p>
+
+      <button
+        type="button"
+        onclick="copyText('대전광역시 동구 동서대로 1700 7층', '주소가 복사되었습니다.')"
+        class="mt-6 px-5 py-2.5 rounded-sm border border-divider bg-surface hover:border-silver active:scale-95 transition text-[11.5px] tracking-[0.14em] text-ivory"
+      >
+        주소 복사
+      </button>
+
+      <!-- 지도 앱 바로가기 -->
+      <div class="flex items-center justify-center gap-2.5 mt-8">
+        <a
+          href="https://map.naver.com/p/search/대전광역시+동구+동서대로+1700"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-4 py-2.5 rounded-full border border-divider bg-surface hover:border-silver text-[11.5px] text-silver hover:text-ivory transition"
+        >
+          네이버지도
+        </a>
+        <a
+          href="https://map.kakao.com/link/search/대전광역시+동구+동서대로+1700"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-4 py-2.5 rounded-full border border-divider bg-surface hover:border-silver text-[11.5px] text-silver hover:text-ivory transition"
+        >
+          카카오맵
+        </a>
+        <a
+          href="https://tmap.life"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-4 py-2.5 rounded-full border border-divider bg-surface hover:border-silver text-[11.5px] text-silver hover:text-ivory transition"
+        >
+          티맵
+        </a>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         6. ACCOUNT INFO (마음 전하실 곳)
+    ======================================================== -->
+    <section class="py-24 px-7 border-t border-divider reveal">
+      <div class="text-center mb-10">
+        <p class="font-mono text-[10px] tracking-[0.34em] text-ash uppercase mb-2">CONTRIBUTION</p>
+        <h2 class="font-serifKr text-[17px] text-ivory tracking-[0.14em] font-normal">마음 전하실 곳</h2>
+      </div>
+
+      <div class="space-y-3">
+        <!-- 신랑측 계좌번호 -->
+        <div class="rounded-sm border border-divider bg-surface/60 overflow-hidden">
+          <button
+            type="button"
+            onclick="toggleAccordion('acc-groom', 'icon-groom')"
+            class="w-full px-5 py-4 flex items-center justify-between text-[13px] tracking-wider text-ivory hover:bg-surface transition"
+          >
+            <span>신랑측 계좌번호</span>
+            <span id="icon-groom" class="font-mono text-ash text-sm">+</span>
+          </button>
+          <div id="acc-groom" class="accordion-content border-t border-divider bg-charcoal/70">
+            <div class="px-5 py-4 space-y-4 text-[12.5px]">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-ash text-[11px]">신랑 <span class="text-ivory font-normal ml-1">오복근</span></p>
+                  <p class="text-silver font-mono text-[12px] mt-0.5 tracking-wide">신한은행 110-377-043237</p>
+                </div>
+                <button
+                  type="button"
+                  onclick="copyText('110-377-043237', '계좌번호가 복사되었습니다.')"
+                  class="px-3 py-1.5 rounded-sm border border-divider bg-surface hover:border-silver transition text-[11px] text-ivory"
+                >
+                  복사
+                </button>
+              </div>
+              <div class="h-px bg-divider"></div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-ash text-[11px]">혼주 <span class="text-ivory font-normal ml-1">아버지</span></p>
+                  <p class="text-silver font-mono text-[12px] mt-0.5 tracking-wide">국민은행 123401-04-567890</p>
+                </div>
+                <button
+                  type="button"
+                  onclick="copyText('123401-04-567890', '계좌번호가 복사되었습니다.')"
+                  class="px-3 py-1.5 rounded-sm border border-divider bg-surface hover:border-silver transition text-[11px] text-ivory"
+                >
+                  복사
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 신부측 계좌번호 -->
+        <div class="rounded-sm border border-divider bg-surface/60 overflow-hidden">
+          <button
+            type="button"
+            onclick="toggleAccordion('acc-bride', 'icon-bride')"
+            class="w-full px-5 py-4 flex items-center justify-between text-[13px] tracking-wider text-ivory hover:bg-surface transition"
+          >
+            <span>신부측 계좌번호</span>
+            <span id="icon-bride" class="font-mono text-ash text-sm">+</span>
+          </button>
+          <div id="acc-bride" class="accordion-content border-t border-divider bg-charcoal/70">
+            <div class="px-5 py-4 space-y-4 text-[12.5px]">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-ash text-[11px]">신부 <span class="text-ivory font-normal ml-1">도담</span></p>
+                  <p class="text-silver font-mono text-[12px] mt-0.5 tracking-wide">토스뱅크 1000-1234-5678</p>
+                </div>
+                <button
+                  type="button"
+                  onclick="copyText('1000-1234-5678', '계좌번호가 복사되었습니다.')"
+                  class="px-3 py-1.5 rounded-sm border border-divider bg-surface hover:border-silver transition text-[11px] text-ivory"
+                >
+                  복사
+                </button>
+              </div>
+              <div class="h-px bg-divider"></div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-ash text-[11px]">혼주 <span class="text-ivory font-normal ml-1">아버지</span></p>
+                  <p class="text-silver font-mono text-[12px] mt-0.5 tracking-wide">우리은행 1002-345-678901</p>
+                </div>
+                <button
+                  type="button"
+                  onclick="copyText('1002-345-678901', '계좌번호가 복사되었습니다.')"
+                  class="px-3 py-1.5 rounded-sm border border-divider bg-surface hover:border-silver transition text-[11px] text-ivory"
+                >
+                  복사
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         7. FOOTER
+    ======================================================== -->
+    <footer class="py-24 px-7 border-t border-divider text-center reveal">
+      <button
+        type="button"
+        onclick="copyText(window.location.href, '청첩장 링크가 복사되었습니다.')"
+        class="px-7 py-3 rounded-sm border border-ivory/80 bg-ivory text-charcoal hover:bg-transparent hover:text-ivory active:scale-95 transition text-[12px] tracking-[0.14em] font-medium"
+      >
+        청첩장 링크 복사하기
+      </button>
+
+      <div class="mt-12 space-y-1.5">
+        <p class="font-display text-[20px] tracking-[0.14em] text-ivory">
+          Directed by Bokgeun &amp; Dodam
+        </p>
+        <p class="font-mono text-[9.5px] tracking-[0.26em] text-ash uppercase">
+          THANK YOU FOR BEING PART OF OUR STORY
+        </p>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- =========================================================
+       FULL-SCREEN MINIMAL LIGHTBOX MODAL
+  ========================================================== -->
+  <div id="lightbox" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-[#18181A]/92 backdrop-blur-sm px-6 py-10">
+    <button
+      type="button"
+      onclick="closeLightbox()"
+      class="absolute top-6 right-6 w-11 h-11 flex items-center justify-center text-silver hover:text-ivory text-2xl font-light"
+      aria-label="닫기"
+    >
+      &times;
+    </button>
+
+    <div class="w-full max-w-[330px]">
+      <div class="polaroid-lightbox w-full">
+        <div class="aspect-[4/5] w-full overflow-hidden bg-surface">
+          <img
+            id="lb-img"
+            src=""
+            alt="확대 사진"
+            class="polaroid-photo"
+            onerror="this.onerror=null;this.src='https://placehold.co/600x750/343437/C8C8CC?text=STILL+CUT';"
+          />
+        </div>
+        <div class="flex items-center justify-between pt-3.5 px-1 text-[#2B2B2D]">
+          <span id="lb-caption" class="font-mono text-[10.5px] tracking-[0.1em]"></span>
+          <span id="lb-counter" class="font-mono text-[10px] tracking-[0.12em] text-[#7A7A7E]"></span>
+        </div>
+      </div>
+
+      <!-- 이전 / 다음 버튼 -->
+      <div class="mt-7 flex items-center justify-between px-1">
+        <button
+          type="button"
+          onclick="navigateLightbox(-1)"
+          class="px-4 py-2.5 rounded-sm border border-divider bg-surface/80 hover:border-silver text-ivory text-xs font-mono tracking-widest transition"
+        >
+          &larr; PREV
+        </button>
+        <button
+          type="button"
+          onclick="navigateLightbox(1)"
+          class="px-4 py-2.5 rounded-sm border border-divider bg-surface/80 hover:border-silver text-ivory text-xs font-mono tracking-widest transition"
+        >
+          NEXT &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOAST NOTIFICATION
+  ========================================================== -->
+  <div
+    id="toast"
+    class="fixed bottom-8 left-1/2 z-[60] pointer-events-none px-5 py-2.5 rounded-sm bg-ivory text-charcoal text-[12px] font-medium tracking-wide shadow-2xl transition-all duration-300 toast-hidden whitespace-nowrap"
+  >
+    복사되었습니다.
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT
+  ========================================================== -->
+  <script>
+    /* =========================================================
+       ★ 사진 교체 설정 영역 (여기의 url과 caption만 바꾸시면 됩니다!) ★
+       - 방법 1 (로컬 파일): 같은 폴더에 photos 폴더를 만들고
+         url을 './photos/01.jpg', './photos/02.jpg' 처럼 적어주세요.
+       - 방법 2 (웹 링크): 구글 포토/클라우드/이미지 호스팅 URL을
+         그대로 붙여넣으시면 됩니다.
+    ========================================================== */
+    const HERO_PHOTO = {
+      url: './photos/03.png',
+      caption: 'BOKGEUN & DODAM'
+    };
+
+    const GALLERY_PHOTOS = [
+      { url: './photos/01.png' },
+      { url: './photos/02.png' },
+      { url: './photos/03.png' },
+      { url: './photos/04.png' },
+      { url: 'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=600&q=80', caption: '05 / Together' },
+      { url: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=600&q=80', caption: '06 / Still Moment' },
+      { url: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=600&q=80', caption: '07 / In Bloom' },
+      { url: 'https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=600&q=80', caption: '08 / Spring Day' },
+      { url: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=600&q=80', caption: '09 / Forever' },
+      { url: 'https://images.unsplash.com/photo-1525772764200-be829a350797?auto=format&fit=crop&w=600&q=80', caption: '10 / Warmth' },
+      { url: 'https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=600&q=80', caption: '11 / Your Smile' },
+      { url: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=600&q=80', caption: '12 / Two Rings' },
+      { url: 'https://images.unsplash.com/photo-1544078751-58fee2d8a03b?auto=format&fit=crop&w=600&q=80', caption: '13 / Breeze' },
+      { url: 'https://images.unsplash.com/photo-1509927083803-4bd519298ac4?auto=format&fit=crop&w=600&q=80', caption: '14 / Hand in Hand' },
+      { url: 'https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&w=600&q=80', caption: '15 / Our Scene' },
+      { url: 'https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=600&q=80', caption: '16 / New Chapter' },
+      { url: 'https://images.unsplash.com/photo-1460978812857-470ed1c77af0?auto=format&fit=crop&w=600&q=80', caption: '17 / Dusk' },
+      { url: 'https://images.unsplash.com/photo-1519741347686-c1e0aadf4611?auto=format&fit=crop&w=600&q=80', caption: '18 / Always' },
+      { url: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80', caption: '19 / Us' },
+      { url: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80', caption: '20 / Fin.' }
+    ];
+
+    /* ---------------------------------------------------------
+       1. 히어로 & 폴라로이드 갤러리 렌더링 (4 -> 12 -> 20)
+    --------------------------------------------------------- */
+    let visibleCount = 4;
+    let currentLightboxIdx = 0;
+
+    function initHeroPhoto() {
+      document.getElementById('hero-photo-img').src = HERO_PHOTO.url;
+      document.getElementById('hero-photo-caption').textContent = HERO_PHOTO.caption;
+    }
+
+    function createPolaroidCard(photo, idx, animate = false) {
+      const tiltClass = idx % 2 === 0 ? 'polaroid-tilt-left' : 'polaroid-tilt-right';
+      const animClass = animate ? 'photo-enter' : '';
+      const fallbackLabel = encodeURIComponent(photo.caption);
+
+      return `
+        <button
+          type="button"
+          onclick="openLightbox(${idx})"
+          class="polaroid-frame ${tiltClass} ${animClass} text-left w-full focus:outline-none"
+        >
+          <div class="aspect-[4/5] w-full overflow-hidden bg-surface">
+            <img
+              src="${photo.url}"
+              alt="${photo.caption}"
+              loading="lazy"
+              class="polaroid-photo"
+              onerror="this.onerror=null;this.src='https://placehold.co/600x750/343437/C8C8CC?text=${fallbackLabel}';"
+            />
+          </div>
+          <div class="pt-2.5 px-0.5 text-[#2B2B2D]">
+            <span class="font-mono text-[8.5px] tracking-[0.06em] block truncate">${photo.caption}</span>
+          </div>
+        </button>
+      `;
+    }
+
+    function renderInitialGallery() {
+      const grid = document.getElementById('polaroid-grid');
+      grid.innerHTML = GALLERY_PHOTOS.slice(0, 4).map((p, i) => createPolaroidCard(p, i, false)).join('');
+      updateGalleryButton();
+    }
+
+    function handleGalleryToggle() {
+      const grid = document.getElementById('polaroid-grid');
+      if (visibleCount < GALLERY_PHOTOS.length) {
+        const prevCount = visibleCount;
+        visibleCount = Math.min(visibleCount + 8, GALLERY_PHOTOS.length);
+        const newCards = GALLERY_PHOTOS
+          .slice(prevCount, visibleCount)
+          .map((p, offset) => createPolaroidCard(p, prevCount + offset, true))
+          .join('');
+        grid.insertAdjacentHTML('beforeend', newCards);
+      } else {
+        visibleCount = 4;
+        grid.innerHTML = GALLERY_PHOTOS.slice(0, 4).map((p, i) => createPolaroidCard(p, i, false)).join('');
+        grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      updateGalleryButton();
+    }
+
+    function updateGalleryButton() {
+      const btn = document.getElementById('gallery-toggle-btn');
+      if (visibleCount < GALLERY_PHOTOS.length) {
+        btn.textContent = `더보기 (${visibleCount} / ${GALLERY_PHOTOS.length})`;
+      } else {
+        btn.textContent = '접기';
+      }
+    }
+
+    /* ---------------------------------------------------------
+       2. 라이트박스 (확대 보기)
+    --------------------------------------------------------- */
+    function openLightbox(idx) {
+      currentLightboxIdx = idx;
+      updateLightbox();
+      const lb = document.getElementById('lightbox');
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById('lightbox');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function navigateLightbox(step) {
+      currentLightboxIdx = (currentLightboxIdx + step + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length;
+      updateLightbox();
+    }
+
+    function updateLightbox() {
+      const photo = GALLERY_PHOTOS[currentLightboxIdx];
+      document.getElementById('lb-img').src = photo.url;
+      document.getElementById('lb-caption').textContent = photo.caption;
+      document.getElementById('lb-counter').textContent = `${String(currentLightboxIdx + 1).padStart(2, '0')} / ${GALLERY_PHOTOS.length}`;
+    }
+
+    document.getElementById('lightbox').addEventListener('click', (e) => {
+      if (e.target.id === 'lightbox') closeLightbox();
+    });
+
+    /* ---------------------------------------------------------
+       3. D-Day 계산 (2027-05-15)
+    --------------------------------------------------------- */
+    function updateDDay() {
+      const target = new Date('2027-06-13T13:00:00');
+      const now = new Date();
+      const diff = target - now;
+      const el = document.getElementById('dday-text');
+
+      if (diff > 0) {
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+        const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, '0');
+        const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+
+        el.innerHTML = `
+          복근 · 도담의 결혼식까지<br />
+          <span class="font-mono text-ivory font-medium tracking-wider inline-block mt-1.5">
+            ${days}일 ${hours}시간 ${minutes}분 ${seconds}초
+          </span> 남았습니다.
+        `;
+      } else {
+        const passedDays = Math.floor(Math.abs(diff) / (1000 * 60 * 60 * 24));
+        if (passedDays === 0) {
+          el.innerHTML = `오늘은 복근 · 도담의 <span class="text-ivory font-medium">결혼식</span>입니다.`;
+        } else {
+          el.innerHTML = `복근 · 도담의 결혼식으로부터 <span class="text-ivory font-medium">${passedDays}일</span>이 지났습니다.`;
+        }
+      }
+    }
+
+    /* ---------------------------------------------------------
+       4. 아코디언 (계좌번호)
+    --------------------------------------------------------- */
+    function toggleAccordion(contentId, iconId) {
+      const content = document.getElementById(contentId);
+      const icon = document.getElementById(iconId);
+      const isOpen = content.classList.contains('open');
+      if (isOpen) {
+        content.classList.remove('open');
+        icon.textContent = '+';
+      } else {
+        content.classList.add('open');
+        icon.textContent = '−';
+      }
+    }
+
+    /* ---------------------------------------------------------
+       5. 클립보드 복사 & 토스트
+    --------------------------------------------------------- */
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('toast-hidden');
+      toast.classList.add('toast-visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('toast-visible');
+        toast.classList.add('toast-hidden');
+      }, 2100);
+    }
+
+    function copyText(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      } catch (err) {
+        showToast('복사에 실패했습니다.');
+      }
+    }
+
+    /* ---------------------------------------------------------
+       6. 스크롤 페이드인 & 초기화
+    --------------------------------------------------------- */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initHeroPhoto();
+      renderInitialGallery();
+      updateDDay();
+      setInterval(updateDDay, 1000); // 1초마다 갱신
+    });
+  </script>
+</body>
+</html>
